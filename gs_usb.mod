@@ -1,1 +1,2 @@
-/home/nvidia/pendings/6.8/gs_usb.o
+/home/robot/codeSpace/Drivers/HSCAN_UsbPatch/gs_usb.o
+

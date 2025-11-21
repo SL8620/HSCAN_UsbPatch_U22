@@ -1,1 +1,1 @@
-savedcmd_/home/nvidia/pendings/6.8/modules.order := {   echo /home/nvidia/pendings/6.8/gs_usb.o; :; } > /home/nvidia/pendings/6.8/modules.order
+cmd_/home/robot/codeSpace/Drivers/HSCAN_UsbPatch/modules.order := {   echo /home/robot/codeSpace/Drivers/HSCAN_UsbPatch/gs_usb.ko; :; } | awk '!x[$$0]++' - > /home/robot/codeSpace/Drivers/HSCAN_UsbPatch/modules.order

@@ -1,13 +1,7 @@
-obj-m := gs_usb.o
-
-KDIR ?= /lib/modules/$(shell uname -r)/build
-PWD := $(shell pwd)
+obj-m += gs_usb.o
 
 all:
-	$(MAKE) -C $(KDIR) M=$(PWD) modules
-
-install: all
-	$(MAKE) -C $(KDIR) M=$(PWD) modules_install
+	$(MAKE) -C /lib/modules/$(shell uname -r)/build M=$(PWD) modules
 
 clean:
-	$(MAKE) -C $(KDIR) M=$(PWD) clean
+	$(MAKE) -C /lib/modules/$(shell uname -r)/build M=$(PWD) clean

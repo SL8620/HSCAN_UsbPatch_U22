@@ -1,1 +1,1 @@
-savedcmd_/home/nvidia/pendings/6.8/gs_usb.ko := ld -r -m elf_x86_64 -z noexecstack --build-id=sha1  -T scripts/module.lds -o /home/nvidia/pendings/6.8/gs_usb.ko /home/nvidia/pendings/6.8/gs_usb.o /home/nvidia/pendings/6.8/gs_usb.mod.o
+cmd_/home/robot/codeSpace/Drivers/HSCAN_UsbPatch/gs_usb.ko := ld -r  -m elf_x86_64 -z noexecstack   --build-id=sha1  -T scripts/module.lds -o /home/robot/codeSpace/Drivers/HSCAN_UsbPatch/gs_usb.ko /home/robot/codeSpace/Drivers/HSCAN_UsbPatch/gs_usb.o /home/robot/codeSpace/Drivers/HSCAN_UsbPatch/gs_usb.mod.o;  true

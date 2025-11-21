@@ -20,12 +20,79 @@
 #include <linux/timecounter.h>
 #include <linux/units.h>
 #include <linux/usb.h>
+#include <linux/version.h>
 #include <linux/workqueue.h>
 
 #include <linux/can.h>
 #include <linux/can/dev.h>
 #include <linux/can/error.h>
 #include <linux/can/rx-offload.h>
+#include <linux/can/skb.h>
+
+#ifndef DECLARE_FLEX_ARRAY
+#define DECLARE_FLEX_ARRAY(_type, _name) _type _name[]
+#endif
+
+#ifndef __counted_by
+#define __counted_by(member)
+#endif
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 1, 0)
+static inline int can_rx_offload_queue_timestamp(struct can_rx_offload *offload,
+				       struct sk_buff *skb, u32 timestamp)
+{
+	return can_rx_offload_queue_sorted(offload, skb, timestamp);
+}
+
+static inline unsigned int
+can_rx_offload_get_echo_skb_queue_timestamp(struct can_rx_offload *offload,
+					    unsigned int idx, u32 timestamp,
+					    unsigned int *frame_len_ptr)
+{
+	unsigned int frame_len;
+
+	if (!frame_len_ptr)
+		frame_len_ptr = &frame_len;
+
+	return can_rx_offload_get_echo_skb(offload, idx, timestamp,
+						      frame_len_ptr);
+}
+
+static inline unsigned int
+can_rx_offload_get_echo_skb_queue_tail(struct can_rx_offload *offload,
+				      unsigned int idx, unsigned int *frame_len_ptr)
+{
+	unsigned int frame_len;
+
+	if (!frame_len_ptr)
+		frame_len_ptr = &frame_len;
+
+	return can_rx_offload_get_echo_skb(offload, idx, 0, frame_len_ptr);
+}
+#endif
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 1, 0)
+static inline bool can_dev_dropped_skb(struct net_device *dev,
+				       struct sk_buff *skb)
+{
+	return can_dropped_invalid_skb(dev, skb);
+}
+#endif
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 2, 0)
+static inline int can_eth_ioctl_hwts(struct net_device *netdev,
+			       struct ifreq *ifr, int cmd)
+{
+	return -EOPNOTSUPP;
+}
+
+static inline int
+can_ethtool_op_get_ts_info_hwts(struct net_device *netdev,
+			       struct ethtool_ts_info *info)
+{
+	return ethtool_op_get_ts_info(netdev, info);
+}
+#endif
 
 /* Device specific constants */
 #define USB_GS_USB_1_VENDOR_ID 0x1d50
@@ -1453,11 +1520,11 @@ static int gs_usb_probe(struct usb_interface *intf,
 	icount = dconf.icount + 1;
 	dev_info(&intf->dev, "Configuring for %u interfaces\n", icount);
 
-	if (icount > type_max(typeof(parent->channel_cnt))) 
-	{ // 正确用法：传入类型
-    	dev_err(&intf->dev, "Channel count %u exceeds maximum supported (%llu)\n", // 注意格式化符号也可能需要调整
-            icount, (unsigned long long)type_max(typeof(parent->channel_cnt))); // 进行类型转换以确保打印安全
-    return -EINVAL;
+	if (icount > U8_MAX) {
+		dev_err(&intf->dev,
+			"Driver cannot handle more than %u CAN interfaces\n",
+			U8_MAX);
+		return -EINVAL;
 	}
 
 	parent = kzalloc(struct_size(parent, canch, icount), GFP_KERNEL);
